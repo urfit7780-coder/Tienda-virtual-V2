@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>One Eye Studio - Tienda Online</title>
+  <style>
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top left, #ff0000 0%, #ffffff 40%, #ff0000 80%);
+      color: #0f172a;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      background: #b30000;
+      color: white;
+      padding: 18px 20px;
+      text-align: center;
+    }
+    main { padding: 20px; max-width: 1200px; margin: auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    .card { background: white; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); padding: 12px; display: flex; flex-direction: column; }
+    .card img { width: 100%; height: 180px; object-fit: cover; border-radius: 8px; }
+    .card h4 { margin: 8px 0 4px; font-size: 16px; }
+    .price { font-weight: 700; color: #b30000; }
+    .buy-btn { background: #b30000; color: white; padding: 8px; border: none; border-radius: 6px; cursor: pointer; margin-top: 6px; }
+    footer { background: #b30000; color: white; text-align: center; padding: 12px; margin-top: 20px; }
+    .contact { margin-top: 30px; background: white; padding: 16px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+    #cart { margin-top: 30px; background: white; padding: 16px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>One Eye Studio</h1>
+    <p>Tienda Online de Puertas y Accesorios</p>
+  </header>
+
+  <main>
+    <h2>Puertas y Accesorios</h2>
+    <div class="grid" id="products"></div>
+
+    <div id="cart">
+      <h2>Carrito</h2>
+      <ul id="cart-items"></ul>
+      <h3>Total: S/ <span id="cart-total">0.00</span></h3>
+    </div>
+
+    <div class="contact">
+      <h2>Contacto</h2>
+      <p>Email: <a href="mailto:ventas@oneeyestudio.com">ventas@oneeyestudio.com</a></p>
+      <p>Dueño: Urfit725</p>
+    </div>
+  </main>
+
+  <footer>
+    © 2025 One Eye Studio — Todos los derechos reservados
+  </footer>
+
+  <script>
+    const discountDayInterval = 50;
+    const discountPercent = 20;
+    const startDate = new Date('2025-01-01');
+    const today = new Date();
+    const diffDays = Math.floor((today - startDate) / (1000*60*60*24));
+    const discountActive = diffDays % discountDayInterval === 0;
+
+    const products = [
+      {name: 'Puerta Padilla 100×210 cm', price: 1700, img: 'https://images.unsplash.com/photo-1582582429713-b2e4a6f6c803'},
+      {name: 'Puerta acero galvanizado 80×200 cm', price: 1294.34, img: 'https://images.unsplash.com/photo-1604014237744-8b46bfb6d1ce'},
+      {name: 'Puerta doble hoja 200×210 cm', price: 2500, img: 'https://images.unsplash.com/photo-1600573472594-68d2c8a91b8e'},
+      {name: 'Puerta con visor vidrio 90×210 cm', price: 1950, img: 'https://images.unsplash.com/photo-1618221963311-fd65c18fdc3d'},
+      {name: 'Barra antipánico', price: 450, img: 'https://images.unsplash.com/photo-1621905251918-4f3b9b99cd85'},
+      {name: 'Cerradura cortafuego', price: 180, img: 'https://images.unsplash.com/photo-1560185008-5a84615f3734'},
+      {name: 'Cierrapuertas hidráulico', price: 320, img: 'https://images.unsplash.com/photo-1574354387884-54c6a2346f93'},
+      {name: 'Bisagras cortafuego', price: 60, img: 'https://images.unsplash.com/photo-1607706189992-0f287f306f14'},
+      {name: 'Puerta corrediza aluminio', price: 2200, img: 'https://images.unsplash.com/photo-1621905252341-3f7e63a5a0d2'},
+      {name: 'Marco metálico reforzado', price: 500, img: 'https://images.unsplash.com/photo-1582582429713-b2e4a6f6c803'}
+    ];
+
+    const cart = [];
+    const container = document.getElementById('products');
+
+    products.forEach(p => {
+      let finalPrice = p.price;
+      if (discountActive) finalPrice = p.price * (1 - discountPercent/100);
+      const safeId = p.name.replace(/[^a-zA-Z0-9]/g, "_");
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="${p.img}" alt="${p.name}">
+        <h4>${p.name}</h4>
+        <div class="price">S/ ${finalPrice.toFixed(2)}${discountActive ? ' <small>(-20%)</small>' : ''}</div>
+        <input type="number" min="1" value="1" style="margin-top:8px;width:60px" id="qty-${safeId}">
+        <button class="buy-btn" onclick="addToCart('${p.name}', ${finalPrice}, 'qty-${safeId}')">Agregar al carrito</button>
+      `;
+      container.appendChild(card);
+    });
+
+    function addToCart(name, price, qtyId) {
+      const qty = parseInt(document.getElementById(qtyId).value);
+      const itemIndex = cart.findIndex(i => i.name === name);
+      if (itemIndex >= 0) {
+        cart[itemIndex].qty += qty;
+      } else {
+        cart.push({ name, price, qty });
+      }
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartItems = document.getElementById('cart-items');
+      const cartTotal = document.getElementById('cart-total');
+      cartItems.innerHTML = '';
+      let total = 0;
+      cart.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = `${item.qty} x ${item.name} — S/ ${(item.price * item.qty).toFixed(2)}`;
+        cartItems.appendChild(li);
+        total += item.price * item.qty;
+      });
+      cartTotal.textContent = total.toFixed(2);
+    }
+  </script>
+</body>
+</html>
